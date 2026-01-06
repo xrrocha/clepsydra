@@ -1,0 +1,30 @@
+{% for item in disks %}
+<div class="disk-card">
+    <h4>
+        {{ item.disk.name }}
+        <span class="status-{{ item.status.value }}">
+            ({{ item.status.value }})
+        </span>
+    </h4>
+    <div class="meta">
+        {{ item.disk.role.value }} &middot; {{ item.disk.filesystem.value }}
+        {% if item.disk.is_removable %} &middot; removable{% endif %}
+        {% if item.disk.is_encrypted %} &middot; encrypted{% endif %}
+    </div>
+    {% if item.space %}
+    <div class="progress-bar">
+        <div class="progress-bar-fill {% if item.space.percent_used > 90 %}danger{% elif item.space.percent_used > 75 %}warning{% endif %}"
+             style="width: {{ item.space.percent_used }}%"></div>
+    </div>
+    <div class="meta">
+        {{ format_bytes(item.space.used) }} / {{ format_bytes(item.space.total) }}
+        ({{ "%.1f"|format(item.space.percent_used) }}% used)
+    </div>
+    {% endif %}
+    {% if item.disk.mount_point %}
+    <div class="meta">{{ item.disk.mount_point }}</div>
+    {% endif %}
+</div>
+{% else %}
+<p>No disks configured. <a href="/config/disks/new">Add one</a>.</p>
+{% endfor %}

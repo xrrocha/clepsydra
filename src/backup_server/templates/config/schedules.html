@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Schedules - Backup Server{% endblock %}
+
+{% block content %}
+<hgroup>
+    <h1>Schedules</h1>
+    <p>Configure automatic backup schedules</p>
+</hgroup>
+
+<nav>
+    <ul>
+        <li><a href="/config/machines">Machines</a></li>
+        <li><a href="/config/disks">Disks</a></li>
+        <li><a href="/config/schedules" class="secondary">Schedules</a></li>
+    </ul>
+    <ul>
+        <li><a href="/config/schedules/new" role="button">Add Schedule</a></li>
+    </ul>
+</nav>
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Source</th>
+            <th>Target</th>
+            <th>Frequency</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for schedule in schedules %}
+        <tr>
+            <td><strong>{{ schedule.name }}</strong></td>
+            <td>{{ schedule.job_type.value }}</td>
+            <td>
+                {% if schedule.source_machine_id and machines.get(schedule.source_machine_id) %}
+                    {{ machines[schedule.source_machine_id].hostname }}
+                {% elif schedule.source_disk_id and disks.get(schedule.source_disk_id) %}
+                    {{ disks[schedule.source_disk_id].name }}
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+            <td>
+                {% if disks.get(schedule.target_disk_id) %}
+                    {{ disks[schedule.target_disk_id].name }}
+                {% else %}
+                    Disk #{{ schedule.target_disk_id }}
+                {% endif %}
+            </td>
+            <td>
+                {{ schedule.frequency.value }}
+                {% if schedule.frequency.value != 'hourly' %}
+                at {{ "%02d"|format(schedule.hour) }}:{{ "%02d"|format(schedule.minute) }}
+                {% endif %}
+                {% if schedule.day_of_week is not none %}
+                (day {{ schedule.day_of_week }})
+                {% endif %}
+            </td>
+            <td>
+                {% if schedule.is_active %}
+                <span class="status-mounted">Active</span>
+                {% else %}
+                <span class="status-unmounted">Inactive</span>
+                {% endif %}
+            </td>
+            <td class="actions">
+                <form method="post" action="/config/schedules/{{ schedule.id }}/toggle" style="display: inline;">
+                    <button type="submit" class="outline secondary">
+                        {% if schedule.is_active %}Disable{% else %}Enable{% endif %}
+                    </button>
+                </form>
+                <form method="post" action="/config/schedules/{{ schedule.id }}/delete" style="display: inline;">
+                    <button type="submit" class="outline secondary" onclick="return confirm('Delete schedule {{ schedule.name }}?')">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="7">No schedules configured yet.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

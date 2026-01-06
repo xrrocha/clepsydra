@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Backup Server{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.10/dist/ext/sse.js"></script>
+    <style>
+        :root {
+            --pico-font-size: 16px;
+        }
+        .status-mounted { color: var(--pico-color-green-500); }
+        .status-unmounted { color: var(--pico-color-red-500); }
+        .status-unknown { color: var(--pico-color-grey-500); }
+        .status-running { color: var(--pico-color-azure-500); }
+        .status-completed { color: var(--pico-color-green-500); }
+        .status-failed { color: var(--pico-color-red-500); }
+        .status-pending { color: var(--pico-color-grey-500); }
+        .status-cancelled { color: var(--pico-color-orange-500); }
+
+        .disk-card {
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: var(--pico-border-radius);
+            background: var(--pico-card-background-color);
+        }
+        .disk-card h4 { margin-bottom: 0.5rem; }
+        .disk-card .meta { font-size: 0.875rem; color: var(--pico-muted-color); }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--pico-secondary-background);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 0.5rem 0;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--pico-primary);
+            transition: width 0.3s;
+        }
+        .progress-bar-fill.warning { background: var(--pico-color-orange-500); }
+        .progress-bar-fill.danger { background: var(--pico-color-red-500); }
+
+        .job-log {
+            background: var(--pico-code-background-color);
+            padding: 1rem;
+            border-radius: var(--pico-border-radius);
+            font-family: var(--pico-font-family-monospace);
+            font-size: 0.75rem;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        nav ul li.active a {
+            font-weight: bold;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+
+        .actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .actions button, .actions a {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        table td, table th {
+            padding: 0.5rem;
+        }
+
+        .htmx-indicator {
+            display: none;
+        }
+        .htmx-request .htmx-indicator {
+            display: inline;
+        }
+    </style>
+</head>
+<body>
+    <nav class="container-fluid">
+        <ul>
+            <li><strong>Backup Server</strong></li>
+        </ul>
+        <ul>
+            <li {% if request.url.path == "/" %}class="active"{% endif %}>
+                <a href="/">Dashboard</a>
+            </li>
+            <li {% if "/backups" in request.url.path %}class="active"{% endif %}>
+                <a href="/backups/trigger">Backup</a>
+            </li>
+            <li {% if "/config" in request.url.path %}class="active"{% endif %}>
+                <a href="/config/machines">Config</a>
+            </li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="container">
+        <small>Backup Server v0.1.0</small>
+    </footer>
+</body>
+</html>

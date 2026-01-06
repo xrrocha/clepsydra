@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Machines - Backup Server{% endblock %}
+
+{% block content %}
+<hgroup>
+    <h1>Machines</h1>
+    <p>Configure machines to back up</p>
+</hgroup>
+
+<nav>
+    <ul>
+        <li><a href="/config/machines" class="secondary">Machines</a></li>
+        <li><a href="/config/disks">Disks</a></li>
+        <li><a href="/config/schedules">Schedules</a></li>
+    </ul>
+    <ul>
+        <li><a href="/config/machines/new" role="button">Add Machine</a></li>
+    </ul>
+</nav>
+
+<table>
+    <thead>
+        <tr>
+            <th>Hostname</th>
+            <th>OS</th>
+            <th>SSH</th>
+            <th>Backup Paths</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for machine in machines %}
+        <tr>
+            <td>
+                <strong>{{ machine.hostname }}</strong>
+                {% if machine.display_name %}
+                <br><small>{{ machine.display_name }}</small>
+                {% endif %}
+            </td>
+            <td>{{ machine.os.value }}</td>
+            <td>
+                {{ machine.ssh_user }}@{{ machine.ip_address or machine.hostname }}:{{ machine.ssh_port }}
+            </td>
+            <td>
+                {% for path in machine.backup_paths[:3] %}
+                <code>{{ path }}</code>{% if not loop.last %}, {% endif %}
+                {% endfor %}
+                {% if machine.backup_paths|length > 3 %}
+                <small>+{{ machine.backup_paths|length - 3 }} more</small>
+                {% endif %}
+            </td>
+            <td>
+                {% if machine.is_active %}
+                <span class="status-mounted">Active</span>
+                {% else %}
+                <span class="status-unmounted">Inactive</span>
+                {% endif %}
+            </td>
+            <td class="actions">
+                <a href="/config/machines/{{ machine.id }}" role="button" class="outline secondary">Edit</a>
+                <form method="post" action="/config/machines/{{ machine.id }}/delete" style="display: inline;">
+                    <button type="submit" class="outline secondary" onclick="return confirm('Delete {{ machine.hostname }}?')">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="6">No machines configured yet.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

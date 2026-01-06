@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}New Schedule - Backup Server{% endblock %}
+
+{% block content %}
+<hgroup>
+    <h1>New Schedule</h1>
+    <p>Create an automatic backup schedule</p>
+</hgroup>
+
+<form method="post">
+    <fieldset>
+        <legend>Schedule Info</legend>
+
+        <label for="name">Name</label>
+        <input type="text" name="name" id="name" required
+               placeholder="e.g., Daily demetrio backup">
+
+        <label for="job_type">Job Type</label>
+        <select name="job_type" id="job_type" required>
+            {% for jt in job_type_options %}
+            <option value="{{ jt.value }}">{{ jt.value }}</option>
+            {% endfor %}
+        </select>
+    </fieldset>
+
+    <fieldset>
+        <legend>Source & Target</legend>
+
+        <div id="machine-source">
+            <label for="source_machine_id">Source Machine</label>
+            <select name="source_machine_id" id="source_machine_id">
+                <option value="">Select a machine...</option>
+                {% for machine in machines %}
+                <option value="{{ machine.id }}">
+                    {{ machine.hostname }}
+                    {% if machine.display_name %}({{ machine.display_name }}){% endif %}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div id="disk-source" style="display: none;">
+            <label for="source_disk_id">Source Disk</label>
+            <select name="source_disk_id" id="source_disk_id">
+                <option value="">Select a disk...</option>
+                {% for disk in disks %}
+                <option value="{{ disk.id }}">{{ disk.name }} ({{ disk.role.value }})</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <label for="target_disk_id">Target Disk</label>
+        <select name="target_disk_id" id="target_disk_id" required>
+            <option value="">Select a disk...</option>
+            {% for disk in disks %}
+            <option value="{{ disk.id }}">{{ disk.name }} ({{ disk.role.value }})</option>
+            {% endfor %}
+        </select>
+    </fieldset>
+
+    <fieldset>
+        <legend>Timing</legend>
+
+        <label for="frequency">Frequency</label>
+        <select name="frequency" id="frequency" required>
+            {% for freq in frequency_options %}
+            <option value="{{ freq.value }}">{{ freq.value }}</option>
+            {% endfor %}
+        </select>
+
+        <div class="grid">
+            <div>
+                <label for="hour">Hour (0-23)</label>
+                <input type="number" name="hour" id="hour" value="3" min="0" max="23">
+            </div>
+            <div>
+                <label for="minute">Minute (0-59)</label>
+                <input type="number" name="minute" id="minute" value="0" min="0" max="59">
+            </div>
+        </div>
+
+        <div class="grid">
+            <div id="day-of-week-field">
+                <label for="day_of_week">Day of Week (for weekly)</label>
+                <select name="day_of_week" id="day_of_week">
+                    <option value="">N/A</option>
+                    <option value="0">Monday</option>
+                    <option value="1">Tuesday</option>
+                    <option value="2">Wednesday</option>
+                    <option value="3">Thursday</option>
+                    <option value="4">Friday</option>
+                    <option value="5">Saturday</option>
+                    <option value="6">Sunday</option>
+                </select>
+            </div>
+            <div id="day-of-month-field">
+                <label for="day_of_month">Day of Month (for monthly)</label>
+                <input type="number" name="day_of_month" id="day_of_month" min="1" max="31">
+            </div>
+        </div>
+
+        <label>
+            <input type="checkbox" name="is_active" checked>
+            Active (start running immediately)
+        </label>
+    </fieldset>
+
+    <div class="grid">
+        <button type="submit">Create Schedule</button>
+        <a href="/config/schedules" role="button" class="secondary outline">Cancel</a>
+    </div>
+</form>
+
+<script>
+document.getElementById('job_type').addEventListener('change', function() {
+    const machineSource = document.getElementById('machine-source');
+    const diskSource = document.getElementById('disk-source');
+    if (this.value === 'mirror') {
+        machineSource.style.display = 'none';
+        diskSource.style.display = 'block';
+    } else {
+        machineSource.style.display = 'block';
+        diskSource.style.display = 'none';
+    }
+});
+</script>
+{% endblock %}

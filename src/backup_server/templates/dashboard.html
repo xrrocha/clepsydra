@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Backup Server{% endblock %}
+
+{% block content %}
+<h1>Dashboard</h1>
+
+<section>
+    <h2>Disks</h2>
+    <div class="grid-2" hx-get="/disks" hx-trigger="every 30s" hx-swap="innerHTML">
+        {% include "fragments/disks.html" %}
+    </div>
+</section>
+
+<section>
+    <h2>Machines</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Hostname</th>
+                <th>OS</th>
+                <th>Status</th>
+                <th>Last Backup</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in machines %}
+            <tr>
+                <td>
+                    <strong>{{ item.machine.hostname }}</strong>
+                    {% if item.machine.display_name %}
+                    <br><small>{{ item.machine.display_name }}</small>
+                    {% endif %}
+                </td>
+                <td>{{ item.machine.os.value }}</td>
+                <td>
+                    {% if item.machine.is_active %}
+                    <span class="status-mounted">Active</span>
+                    {% else %}
+                    <span class="status-unmounted">Inactive</span>
+                    {% endif %}
+                </td>
+                <td>{{ format_ago(item.last_backup) }}</td>
+                <td class="actions">
+                    <a href="/config/machines/{{ item.machine.id }}" role="button" class="outline secondary">Edit</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5">No machines configured. <a href="/config/machines/new">Add one</a>.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<section>
+    <h2>Running Jobs</h2>
+    {% if running_jobs %}
+    <table>
+        <thead>
+            <tr>
+                <th>Type</th>
+                <th>Source</th>
+                <th>Target</th>
+                <th>Started</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for job in running_jobs %}
+            <tr>
+                <td>{{ job.job_type.value }}</td>
+                <td>
+                    {% if job.source_machine_id %}Machine #{{ job.source_machine_id }}{% endif %}
+                    {% if job.source_disk_id %}Disk #{{ job.source_disk_id }}{% endif %}
+                </td>
+                <td>Disk #{{ job.target_disk_id }}</td>
+                <td>{{ format_ago(job.started_at) }}</td>
+                <td class="actions">
+                    <a href="/backups/job/{{ job.id }}/stream" role="button" class="outline">View Log</a>
+                    <button hx-post="/backups/job/{{ job.id }}/cancel" hx-confirm="Cancel this job?" class="outline secondary">Cancel</button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No jobs currently running.</p>
+    {% endif %}
+</section>
+
+<section>
+    <h2>Recent Jobs</h2>
+    <div hx-get="/jobs/recent" hx-trigger="every 10s" hx-swap="innerHTML">
+        {% include "fragments/jobs.html" %}
+    </div>
+</section>
+
+<section>
+    <h2>Scheduled Backups</h2>
+    {% if schedules %}
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Frequency</th>
+                <th>Next Run</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for schedule in schedules %}
+            <tr>
+                <td>{{ schedule.name }}</td>
+                <td>{{ schedule.frequency.value }} at {{ "%02d"|format(schedule.hour) }}:{{ "%02d"|format(schedule.minute) }}</td>
+                <td>{{ format_ago(schedule.next_run_at) if schedule.next_run_at else "Not scheduled" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No scheduled backups. <a href="/config/schedules/new">Create one</a>.</p>
+    {% endif %}
+</section>
+{% endblock %}

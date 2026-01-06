@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Disks - Backup Server{% endblock %}
+
+{% block content %}
+<hgroup>
+    <h1>Disks</h1>
+    <p>Configure backup destination disks</p>
+</hgroup>
+
+<nav>
+    <ul>
+        <li><a href="/config/machines">Machines</a></li>
+        <li><a href="/config/disks" class="secondary">Disks</a></li>
+        <li><a href="/config/schedules">Schedules</a></li>
+    </ul>
+    <ul>
+        <li><a href="/config/disks/new" role="button">Add Disk</a></li>
+    </ul>
+</nav>
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Role</th>
+            <th>Filesystem</th>
+            <th>Mount Point</th>
+            <th>Restic Repo</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for disk in disks %}
+        <tr>
+            <td>
+                <strong>{{ disk.name }}</strong>
+                <br><small>Label: {{ disk.label }}</small>
+            </td>
+            <td>
+                {{ disk.role.value }}
+                {% if disk.is_removable %}<br><small>removable</small>{% endif %}
+                {% if disk.is_encrypted %}<br><small>encrypted</small>{% endif %}
+            </td>
+            <td>{{ disk.filesystem.value }}</td>
+            <td><code>{{ disk.mount_point or '-' }}</code></td>
+            <td><code>{{ disk.restic_repo_path or '-' }}</code></td>
+            <td class="actions">
+                <a href="/config/disks/{{ disk.id }}" role="button" class="outline secondary">Edit</a>
+                <form method="post" action="/config/disks/{{ disk.id }}/delete" style="display: inline;">
+                    <button type="submit" class="outline secondary" onclick="return confirm('Delete {{ disk.name }}?')">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="6">No disks configured yet.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

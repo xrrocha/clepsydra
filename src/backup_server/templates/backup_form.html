@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Trigger Backup - Backup Server{% endblock %}
+
+{% block content %}
+<h1>Trigger Backup</h1>
+
+<article>
+    <form hx-post="/backups/start" hx-target="#result" hx-swap="innerHTML">
+        <fieldset>
+            <legend>Backup Configuration</legend>
+
+            <label for="job_type">Job Type</label>
+            <select name="job_type" id="job_type" required>
+                <option value="backup">Machine -> Disk (restic backup)</option>
+                <option value="mirror">Disk -> Disk (rsync mirror)</option>
+            </select>
+
+            <div id="machine-source">
+                <label for="source_machine_id">Source Machine</label>
+                <select name="source_machine_id" id="source_machine_id">
+                    <option value="">Select a machine...</option>
+                    {% for machine in machines %}
+                    <option value="{{ machine.id }}">
+                        {{ machine.hostname }}
+                        {% if machine.display_name %}({{ machine.display_name }}){% endif %}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div id="disk-source" style="display: none;">
+                <label for="source_disk_id">Source Disk</label>
+                <select name="source_disk_id" id="source_disk_id">
+                    <option value="">Select a disk...</option>
+                    {% for disk in disks %}
+                    <option value="{{ disk.id }}">{{ disk.name }} ({{ disk.role.value }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <label for="target_disk_id">Target Disk</label>
+            <select name="target_disk_id" id="target_disk_id" required>
+                <option value="">Select a disk...</option>
+                {% for disk in disks %}
+                <option value="{{ disk.id }}">{{ disk.name }} ({{ disk.role.value }})</option>
+                {% endfor %}
+            </select>
+        </fieldset>
+
+        <button type="submit">
+            <span class="htmx-indicator" aria-busy="true"></span>
+            Start Backup
+        </button>
+    </form>
+
+    <div id="result"></div>
+</article>
+
+<script>
+document.getElementById('job_type').addEventListener('change', function() {
+    const machineSource = document.getElementById('machine-source');
+    const diskSource = document.getElementById('disk-source');
+    if (this.value === 'mirror') {
+        machineSource.style.display = 'none';
+        diskSource.style.display = 'block';
+    } else {
+        machineSource.style.display = 'block';
+        diskSource.style.display = 'none';
+    }
+});
+</script>
+{% endblock %}

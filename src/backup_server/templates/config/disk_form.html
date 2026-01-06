@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}{% if disk %}Edit{% else %}New{% endif %} Disk - Backup Server{% endblock %}
+
+{% block content %}
+<hgroup>
+    <h1>{% if disk %}Edit Disk: {{ disk.name }}{% else %}New Disk{% endif %}</h1>
+    <p>Configure a backup destination disk</p>
+</hgroup>
+
+<form method="post">
+    <fieldset>
+        <legend>Basic Info</legend>
+
+        <div class="grid">
+            <div>
+                <label for="name">Name</label>
+                <input type="text" name="name" id="name"
+                       value="{{ disk.name if disk else '' }}" required
+                       placeholder="e.g., demetrio, florida, vademecum">
+                <small>Unique identifier for this disk</small>
+            </div>
+            <div>
+                <label for="label">Filesystem Label</label>
+                <input type="text" name="label" id="label"
+                       value="{{ disk.label if disk else '' }}" required
+                       placeholder="e.g., DEMETRIO">
+                <small>The label shown in file manager</small>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div>
+                <label for="role">Role</label>
+                <select name="role" id="role" required>
+                    {% for role in role_options %}
+                    <option value="{{ role.value }}" {% if disk and disk.role == role %}selected{% endif %}>
+                        {{ role.value }}
+                    </option>
+                    {% endfor %}
+                </select>
+                <small>primary=main backup, mirror=copy of primary, archive=cold storage, portable=travels with you</small>
+            </div>
+            <div>
+                <label for="filesystem">Filesystem</label>
+                <select name="filesystem" id="filesystem" required>
+                    {% for fs in filesystem_options %}
+                    <option value="{{ fs.value }}" {% if disk and disk.filesystem == fs %}selected{% endif %}>
+                        {{ fs.value }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>Paths</legend>
+
+        <label for="mount_point">Mount Point</label>
+        <input type="text" name="mount_point" id="mount_point"
+               value="{{ disk.mount_point if disk and disk.mount_point else '' }}"
+               placeholder="e.g., /media/ricardo/demetrio">
+        <small>Where this disk is mounted</small>
+
+        <label for="restic_repo_path">Restic Repository Path (relative to mount)</label>
+        <input type="text" name="restic_repo_path" id="restic_repo_path"
+               value="{{ disk.restic_repo_path if disk and disk.restic_repo_path else '' }}"
+               placeholder="e.g., restic-repo or backup/restic-repo">
+        <small>Path to restic repository relative to mount point</small>
+    </fieldset>
+
+    <fieldset>
+        <legend>Properties</legend>
+
+        <label>
+            <input type="checkbox" name="is_removable" {% if disk and disk.is_removable %}checked{% endif %}>
+            Removable (USB, external drive)
+        </label>
+
+        <label>
+            <input type="checkbox" name="is_encrypted" {% if disk and disk.is_encrypted %}checked{% endif %}>
+            Encrypted (LUKS, VeraCrypt, etc.)
+        </label>
+
+        <label for="notes">Notes (optional)</label>
+        <textarea name="notes" id="notes" rows="2">{{ disk.notes if disk and disk.notes else '' }}</textarea>
+    </fieldset>
+
+    <div class="grid">
+        <button type="submit">{% if disk %}Update{% else %}Create{% endif %} Disk</button>
+        <a href="/config/disks" role="button" class="secondary outline">Cancel</a>
+    </div>
+</form>
+{% endblock %}

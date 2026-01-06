@@ -1,0 +1,52 @@
+<table>
+    <thead>
+        <tr>
+            <th>Type</th>
+            <th>Source</th>
+            <th>Target</th>
+            <th>Status</th>
+            <th>Duration</th>
+            <th>When</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for job in jobs %}
+        <tr>
+            <td>{{ job.job_type.value }}</td>
+            <td>
+                {% if job.source_machine_id and machines.get(job.source_machine_id) %}
+                    {{ machines[job.source_machine_id].hostname }}
+                {% elif job.source_disk_id and disks.get(job.source_disk_id) %}
+                    {{ disks[job.source_disk_id].name }}
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+            <td>
+                {% if disks.get(job.target_disk_id) %}
+                    {{ disks[job.target_disk_id].name }}
+                {% else %}
+                    Disk #{{ job.target_disk_id }}
+                {% endif %}
+            </td>
+            <td>
+                <span class="status-{{ job.status.value }}">{{ job.status.value }}</span>
+            </td>
+            <td>
+                {% if job.started_at and job.completed_at %}
+                    {{ format_duration((job.completed_at - job.started_at).seconds) }}
+                {% elif job.started_at %}
+                    Running...
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+            <td>{{ format_ago(job.created_at) }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="6">No recent jobs.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>

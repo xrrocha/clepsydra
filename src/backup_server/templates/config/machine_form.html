@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}{% if machine %}Edit{% else %}New{% endif %} Machine - Backup Server{% endblock %}
+
+{% block content %}
+<hgroup>
+    <h1>{% if machine %}Edit Machine: {{ machine.hostname }}{% else %}New Machine{% endif %}</h1>
+    <p>Configure a machine for backups</p>
+</hgroup>
+
+<form method="post">
+    <fieldset>
+        <legend>Basic Info</legend>
+
+        <label for="hostname">Hostname</label>
+        <input type="text" name="hostname" id="hostname"
+               value="{{ machine.hostname if machine else '' }}" required
+               placeholder="e.g., demetrio, air, nano">
+        <small>The machine's hostname (used in snapshots)</small>
+
+        <label for="display_name">Display Name (optional)</label>
+        <input type="text" name="display_name" id="display_name"
+               value="{{ machine.display_name if machine and machine.display_name else '' }}"
+               placeholder="e.g., Main Desktop, MacBook Air">
+
+        <label for="os">Operating System</label>
+        <select name="os" id="os" required>
+            {% for os in os_options %}
+            <option value="{{ os.value }}" {% if machine and machine.os == os %}selected{% endif %}>
+                {{ os.value }}
+            </option>
+            {% endfor %}
+        </select>
+    </fieldset>
+
+    <fieldset>
+        <legend>SSH Connection</legend>
+
+        <label for="ip_address">IP Address / Hostname</label>
+        <input type="text" name="ip_address" id="ip_address"
+               value="{{ machine.ip_address if machine and machine.ip_address else '' }}"
+               placeholder="e.g., 192.168.1.100 or leave empty for hostname">
+        <small>Leave empty to use the hostname for SSH</small>
+
+        <div class="grid">
+            <div>
+                <label for="ssh_user">SSH User</label>
+                <input type="text" name="ssh_user" id="ssh_user"
+                       value="{{ machine.ssh_user if machine else 'ricardo' }}" required>
+            </div>
+            <div>
+                <label for="ssh_port">SSH Port</label>
+                <input type="number" name="ssh_port" id="ssh_port"
+                       value="{{ machine.ssh_port if machine else 22 }}" required>
+            </div>
+        </div>
+
+        <label for="ssh_key_path">SSH Key Path (optional)</label>
+        <input type="text" name="ssh_key_path" id="ssh_key_path"
+               value="{{ machine.ssh_key_path if machine and machine.ssh_key_path else '' }}"
+               placeholder="e.g., /home/ricardo/.ssh/id_ed25519">
+        <small>Leave empty to use default SSH key</small>
+    </fieldset>
+
+    <fieldset>
+        <legend>Backup Configuration</legend>
+
+        <label for="backup_paths">Paths to Back Up</label>
+        <textarea name="backup_paths" id="backup_paths" rows="5"
+                  placeholder="One path per line, e.g.:&#10;/home/ricardo/Workspace&#10;/home/ricardo/Documents&#10;/home/ricardo/.config">{{ machine.backup_paths | join('\n') if machine else '' }}</textarea>
+        <small>One absolute path per line</small>
+
+        <label for="exclude_patterns">Exclude Patterns</label>
+        <textarea name="exclude_patterns" id="exclude_patterns" rows="5"
+                  placeholder="One pattern per line, e.g.:&#10;.cache&#10;node_modules&#10;__pycache__&#10;*.pyc">{{ machine.exclude_patterns | join('\n') if machine else '' }}</textarea>
+        <small>rsync/restic exclude patterns, one per line</small>
+    </fieldset>
+
+    <fieldset>
+        <legend>Status</legend>
+
+        <label>
+            <input type="checkbox" name="is_active" {% if not machine or machine.is_active %}checked{% endif %}>
+            Active (include in scheduled backups)
+        </label>
+
+        <label for="notes">Notes (optional)</label>
+        <textarea name="notes" id="notes" rows="2">{{ machine.notes if machine and machine.notes else '' }}</textarea>
+    </fieldset>
+
+    <div class="grid">
+        <button type="submit">{% if machine %}Update{% else %}Create{% endif %} Machine</button>
+        <a href="/config/machines" role="button" class="secondary outline">Cancel</a>
+    </div>
+</form>
+{% endblock %}
